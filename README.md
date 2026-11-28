@@ -27,6 +27,16 @@ $ fimwatch check -b /var/lib/fimwatch/baseline.json
                        -rw-r--r-- -> -rw-rw-rw- (world-writable)
 ```
 
+## Screenshots
+
+These come from `bash examples/demo.sh`, which builds a throwaway server tree, signs a baseline, then simulates an intrusion. The intrusion weakens `sshd_config`, adds an SSH key, a cron backdoor, a sudoers rule, a setuid dropper and a web shell, and deletes a file to cover its tracks.
+
+![fimwatch terminal output after a simulated intrusion](docs/screenshots/terminal.png)
+
+**HTML report (`--html report.html`):** a self-contained dashboard you can attach to an incident ticket.
+
+![fimwatch HTML dashboard](docs/screenshots/html-report.png)
+
 ## What it records
 
 For every file: SHA-256 of the content, permissions, owner and group, size, and symlink targets. Symlinks are recorded, not followed.
@@ -47,6 +57,7 @@ pip install .
 fimwatch init /etc /usr/local/bin --exclude "*.log" --exclude "/etc/mtab"
 fimwatch check                            # exit 0 clean, 1 changes, 3 baseline tampered
 fimwatch check --json changes.json        # for a SIEM
+fimwatch check --html report.html         # self-contained HTML dashboard
 fimwatch check --update                   # after a planned change: accept it and re-sign
 fimwatch check --watch 300                # check every 5 minutes
 ```
