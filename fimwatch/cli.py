@@ -55,6 +55,11 @@ def check_once(args: argparse.Namespace, key: bytes) -> int:
         print(f"  {c.severity.upper():<9}{c.kind:<12}{c.path}\n  {'':21}{c.detail}")
     if args.json:
         Path(args.json).write_text(json.dumps({"checked": stamp, "baseline_created": base["created"], "changes": [c.as_dict() for c in changes]}, indent=2))
+    if args.html:
+        from .dashboard import write_dashboard
+
+        write_dashboard(changes, len(current), base, args.baseline, args.html)
+        print(f"HTML report written to {args.html}")
     if args.update and changes:
         _write(Path(args.baseline), build_baseline([Path(r) for r in base["roots"]], key, base["exclude"]))
         print(f"Baseline updated: {len(changes)} change(s) accepted")
@@ -89,6 +94,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     c = sub.add_parser("check", parents=[common], help="compare current state to the baseline")
     c.add_argument("--json", metavar="FILE", help="write changes as JSON")
+    c.add_argument("--html", metavar="FILE", help="write a self-contained HTML dashboard report")
     c.add_argument("--update", action="store_true", help="accept the changes into a new signed baseline")
     c.add_argument("--watch", type=int, metavar="SECONDS", help="keep checking every N seconds")
     c.set_defaults(func=cmd_check)
