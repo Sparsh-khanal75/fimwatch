@@ -108,3 +108,23 @@ def test_cli_requires_a_key(tree, tmp_path, monkeypatch):
     monkeypatch.delenv("FIMWATCH_KEY", raising=False)
     with pytest.raises(SystemExit):
         main(["init", str(tree), "-b", str(tmp_path / "b.json")])
+
+
+def test_cli_html_dashboard(tree, tmp_path, monkeypatch):
+    monkeypatch.setenv("FIMWATCH_KEY", KEY.decode())
+    baseline = tmp_path / "b.json"
+    assert main(["init", str(tree), "-b", str(baseline)]) == 0
+    (tree / "etc" / "sudoers.d" / "evil").write_text("www-data ALL=(ALL) NOPASSWD: ALL\n")
+    report = tmp_path / "r.html"
+    assert main(["check", "-b", str(baseline), "--html", str(report)]) == 1
+    html = report.read_text(encoding="utf-8")
+    assert "File integrity report" in html
+    assert "sudoers.d/evil" in html
+    assert "critical" in html
+
+
+def test_html_report_escapes_paths():
+    from fimwatch.html_report import Report, render
+
+    page = render(Report(tool="fimwatch", title="t", columns=["path"], rows=[{"severity": "high", "path": "/tmp/<img src=x onerror=alert(1)>"}]))
+    assert "<img src=x" not in page
